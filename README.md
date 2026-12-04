@@ -1,4 +1,4 @@
-# mad- commands
+# mad- AI commands
 
 **Your AI coding sessions keep working when a chat fills up: no lost context, no retelling the task, no restarting
 chats by hand.**
