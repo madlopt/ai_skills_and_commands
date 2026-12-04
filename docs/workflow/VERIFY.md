@@ -5,9 +5,24 @@ The idea: an AI session left alone runs whole test suites for a one-line change,
 proposes concrete options with their time and what each leaves unverified, the owner picks one, and the runner
 executes exactly that option and nothing else.
 
+## Optional project fast checks
+
+The project owner can save exact commands in `.mad/fast-checks.json` in the main checkout. Leave this file
+absent to use the existing approval menu for every batch. For example, a Python project could choose:
+
+```json
+{"budget_seconds": 30, "checks": {"parser": ["python3", "-m", "unittest", "tests.test_parser"]}}
+```
+
+Run `python3 tools/checkrun.py fast parser` in the task worktree. Pass all relevant names for one step together.
+The runner validates all names first, runs their argument lists directly, shares one deadline across the batch,
+and saves a receipt and output under the main checkout’s `.mad/`. A failure or timeout stops the batch.
+Report the result and any untested behavior. A wider run or retry goes through the approval menu. Never split a
+batch to reset its time budget. Only the owner authorizes policy changes. A task may explicitly waive a check.
+
 ## Owner approval before tests
 
-Before executing any tests, propose the concrete set, ask the owner whether it is right, and WAIT for their
+For checks outside the optional fast-check policy, propose the concrete set, ask the owner whether it is right, and WAIT for their
 selection. This includes short, focused, tool, configuration and documentation tests, compound build targets,
 delegated runs and CI runs that a session triggers. Do not bypass it by calling a test a probe, check or
 measurement. Source, diff and log inspection, preparing the proposal and saving records need no test approval. A

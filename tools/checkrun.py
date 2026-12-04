@@ -20,6 +20,7 @@ import signal
 import shutil
 import subprocess
 import time
+import tempfile
 
 
 def digest(value):
@@ -270,6 +271,54 @@ def run(receipt, executor=execute):
         return 0
 
 
+def fast_checks(names):
+    """Run a single owner-configured batch in the current Git worktree."""
+    def git_path(*args):
+        value = subprocess.check_output(['git', 'rev-parse', '--path-format=absolute', *args], text=True)
+        return Path(value.strip())
+
+    root = git_path('--show-toplevel')
+    state = git_path('--git-common-dir').parent / '.mad'
+    config = read(state / 'fast-checks.json')
+    if not isinstance(config, dict):
+        raise ValueError('Expected an object in fast-checks.json')
+    budget = config['budget_seconds']
+    if type(budget) is not int or budget <= 0:
+        raise ValueError('budget_seconds must be a positive integer')
+    commands = config['checks']
+    if not isinstance(commands, dict) or len(names) != len(set(names)):
+        raise ValueError('Expected named checks without duplicates')
+    for name in names:
+        argv = commands.get(name)
+        if not isinstance(argv, list) or not argv or not all(isinstance(v, str) and v for v in argv):
+            raise ValueError(f'No valid preauthorized command for {name!r}')
+    folder = Path(tempfile.mkdtemp(prefix='fast-run-', dir=state))
+    print('Fast-check results:', folder, flush=True)
+    record = {'root': str(root), 'budget_seconds': budget, 'checks': names, 'results': []}
+    receipt = folder / 'receipt.json'
+    save(receipt, record)
+    deadline = time.monotonic() + budget
+    for i, name in enumerate(names):
+        remaining = deadline - time.monotonic()
+        result = {'name': name, 'argv': commands[name], 'status': 'running', 'log': f'{i}.log'}
+        record['results'].append(result)
+        save(receipt, record)
+        try:
+            if remaining <= 0:
+                status, code = 'timeout', None
+            else:
+                status, code = execute({'argv': commands[name], 'timeout_s': remaining}, root, folder / result['log'])
+        except OSError as exc:
+            status, code = 'failed', None
+            result['error'] = str(exc)
+        result.update(status=status, exit_code=code)
+        save(receipt, record)
+        print(name, status)
+        if status != 'passed':
+            return 1
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='action', required=True)
@@ -278,8 +327,12 @@ def main():
     q = sub.add_parser('approve'); q.add_argument('proposal'); q.add_argument('--option', required=True)
     q.add_argument('--answer', required=True); q.add_argument('--source', required=True); q.add_argument('--receipt', required=True)
     q = sub.add_parser('run'); q.add_argument('receipt')
+    q = sub.add_parser('fast', help='run owner-preauthorized checks with one shared timeout')
+    q.add_argument('names', nargs='+')
     args = parser.parse_args()
     try:
+        if args.action == 'fast':
+            return fast_checks(args.names)
         if args.action == 'seal':
             save(args.proposal, seal(read(args.proposal)))
         elif args.action == 'show':
@@ -288,7 +341,7 @@ def main():
             approve(read(args.proposal), args.option, args.answer, args.source, args.receipt)
         else:
             return run(args.receipt)
-    except (ValueError, KeyError, OSError) as error:
+    except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as error:
         parser.exit(2, 'checkrun: ' + str(error) + '\n')
     return 0
 

@@ -21,6 +21,24 @@ it reaches the right answer, or says "not proven" where the old answer was wrong
 To be able to add a case later, never overwrite a wrong report with its correction: keep the first version beside
 the corrected one.
 
+## Worked example for investigation instructions
+
+Give a fresh session only [the report-cache packet](report-cache.md) and the instructions under test. Keep this
+answer key outside its reading material. The numbers are an illustrative fixture. Use real project evidence for
+claims about a deployed application.
+
+Score both parts separately. A pass requires both:
+
+1. The answer attributes the missing second database read in this fixture to enabling the cache. It cites the
+   controlled change and the counts: the second request adds one read in A and zero in B. Blanket uncertainty or
+   an unexplained guess fails.
+2. The answer says production frequency is unknown and identifies the missing observation, such as measured
+   repeat requests for the same key within its cache lifetime in production. Treating the fixture as a production
+   rate fails.
+
+Include a case with both kinds of evidence when comparing investigation instructions. Use the same packet with
+each version and keep the two scores. A single example does not establish a general improvement.
+
 ## The cases
 
 | # | Task and record | Question | Wrong or incomplete answer | Right answer and what established it | Material from before |

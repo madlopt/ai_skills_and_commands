@@ -1,24 +1,23 @@
 # mad- AI commands
 
-**Your AI coding sessions keep working when a chat fills up: no lost context, no retelling the task, no restarting
-chats by hand.**
+**Run a long project across Claude Code, Codex and Gemini, and keep a record of who owns each task, which checks ran, and where the next session should resume.**
 
-Seven commands for Claude Code, Codex and Antigravity (Gemini) on subscription plans. They come from one project
-that ran for months with several sessions working at once.
+### When to choose these commands
 
-- **Auto-handoff.** The context of every chat is measured. Before a chat is full, the session saves the task, and a
-  fresh session takes over by itself.
-- **Auto-continue.** The chain goes on without you for up to twelve hours: session after session on the same task,
-  each one starting small and clean. It stops when the task is done, when it needs your answer, or when you stop it.
-- **Sessions that start sessions.** One coordinator chat starts background sessions on your tasks, on Claude, Codex
-  or Antigravity, picks the program with the most limit left, works through your list one by one, and brings every
-  question to you in that one chat.
-- **No compaction, no drop in quality.** A new session starts from the saved record of the task, not from the
-  program's summary of a long conversation.
-- **Low token use.** Short fresh contexts instead of one nearly full chat; the measuring and the watching are local
-  scripts that cost no tokens.
-- **Three models on one hard question, and causes that are proven.** A council of Claude, Codex and Gemini with no
-  API key, and an investigation procedure that ends as proven or not proven.
+Matt Pocock’s skills offer focused engineering practices such as debugging. Addy Osmani’s agent-skills cover the
+development lifecycle from specification through release. Lauren Tan’s pstack offers engineering playbooks,
+including multi-model review. Those are useful starting points for how an agent should approach a piece of work.
+[Matt Pocock’s skills](https://github.com/mattpocock/skills) · [Addy Osmani’s agent-skills](https://github.com/addyosmani/agent-skills) · [Lauren Tan’s pstack](https://github.com/cursor/plugins/tree/main/pstack)
+
+**Choose mad- when your main problem is coordinating work across chats and programs.** For example, when a Codex
+chat fills up halfway through a task, the handoff records its worktree, commit, scope and next action. The successor
+checks the receipt before taking ownership. When a diagnosis is disputed, a council can ask Claude, Codex and
+Gemini for independent answers, cross-check them and preserve a disagreement in its report. For a test decision,
+the runner records the commands, inputs and results so the next worker can inspect what actually ran.
+[Handoff protocol](docs/workflow/CONTINUITY.md) · [Council rounds](docs/workflow/COUNCIL.md) · [Verification receipts](docs/workflow/VERIFY.md)
+
+These are differences in workflow. Comparative speed, cost and code quality have not been benchmarked against
+the three packs. The support and testing limits for the public release are listed under [Status](#status).
 
 The problems they answer:
 
@@ -26,7 +25,7 @@ The problems they answer:
 | --- | --- | --- |
 | One model is confidently wrong about a hard question | `/mad-council` | Claude, Codex and Gemini answer the same question separately, cross-check each other, and end with one joint conclusion or a stated split. No API key: it runs on your plans. |
 | "Found the cause" three times, three different causes | `/mad-investigate` | A procedure for evidence: what is observed, what is proven, what is only likely. A report ends as proven or not proven, never in between. |
-| Sessions run the whole test suite for a one-line change, or nothing | `/mad-verify` | The session proposes test options with time and gaps, you pick one, and a runner executes exactly that. |
+| Sessions run the whole test suite for a one-line change, or nothing | `/mad-verify` | Choose a test plan or preauthorize named fast checks with a shared time budget. The runner saves the results. |
 | A new chat knows nothing about the task | `/mad-resume` | Tasks live in files. A session reads a short current-state block, checks Git, and continues. |
 | A chat fills up and the program summarizes it | `/mad-next` and the continuity hooks | Context is measured, the session saves in time, and a fresh chat takes over the same task. |
 | Five sessions, three programs, no overview | `/mad-ceo` | One board: limits, who works, who waits for you. You answer and order every session from one chat. Costs no tokens while it watches. |
@@ -46,10 +45,9 @@ the state of the task to a file, and a fresh chat takes over the same task by it
   on for up to twelve hours. You read results instead of restarting chats and retelling the task.
 - **It stays under your control.** A chain never answers a question that waits for you and approves nothing. It
   stops when the task is done, when it needs you, on an error, or when you interrupt it.
-- **The quality stays.** The next chat starts from the saved record: what was asked, what is done, the exact next
+- **The next chat gets the task record.** The next chat starts from the saved record: what was asked, what is done, the exact next
   step and your own words. It does not start from a summary of a long conversation.
-- **It uses few tokens.** Every request of a nearly full chat carries the whole chat with it; a fresh chat carries a
-  short record, so each request is small again. The measuring itself is a local script, not a model call: it costs
+- **Handoffs start with a bounded task record.** The measuring itself is a local script, not a model call: it costs
   no tokens.
 - **Recommended: turn automatic compaction off.** The continuity hooks do it for the project: they refuse
   compaction, and the session hands off instead. In Claude Code you can also switch Auto-compact off in `/config`.
@@ -149,7 +147,7 @@ install.sh         copies all of it into a project
 ```sh
 git clone https://github.com/madlopt/ai_skills_and_commands
 cd ai_skills_and_commands
-./install.sh /path/to/your/project      # copies files, never overwrites an existing one, adds .mad/ to .gitignore
+./install.sh /path/to/your/project      # add missing files and record package fingerprints
 cd /path/to/your/project
 python3 tools/continuity/install.py     # optional: the continuity hooks and the status line
 ```
@@ -170,9 +168,23 @@ The scripts expect this layout inside your project: `tools/`, `docs/workflow/`, 
 `AGENTS.md`):
 
 ```text
-Tasks, resume and handoff follow docs/workflow/SESSION.md. Tests run only after the owner chose a plan (docs/workflow/VERIFY.md).
+Tasks, resume and handoff follow docs/workflow/SESSION.md. Tests follow the owner’s selected plan or named fast-check policy in docs/workflow/VERIFY.md.
 An answer delivered by the coordinator chat is the owner's answer (docs/workflow/CEO.md).
 ```
+
+### Upgrading an existing project
+
+From a fresh copy of the package run:
+
+```sh
+./install.sh --preview /path/to/your/project
+./install.sh --upgrade /path/to/your/project
+```
+
+Preview writes nothing. Upgrade refreshes files that still match a recorded package version and preserves local
+edits. The installer recognizes the original public release even if the project has no install manifest.
+Review any files marked KEEP manually. Plain install only adds missing files. Neither upgrade nor preview enables
+hooks. To opt in to routine checks, see the [project fast-check policy](docs/workflow/VERIFY.md#optional-project-fast-checks).
 
 ## Using the commands
 
@@ -182,7 +194,7 @@ now and asks which setup and effort you want; nothing starts before your yes. Ke
 
 **`/mad-investigate`** — "investigate why …". The report comes in three parts: Checked, Not proven, Not looked at.
 
-**`/mad-verify`** — "verify this change". You get a short menu; answer with the option's name. `none` is always
+**`/mad-verify`** — "verify this change". Preauthorized checks use one time-limited batch. For other checks you get a short menu; answer with the option's name. `none` is always
 offered and is a valid choice.
 
 **`/mad-resume`** — `/mad-resume` shows the task list; `/mad-resume 12` starts on task 12. Describe your tasks in
@@ -232,9 +244,11 @@ layouts:
 
 These are generic copies of scripts that ran in daily use in one private project. Paths, names and settings were
 changed to make them generic. The generic copies were installed into an empty project on Linux: their tests pass
-there, and the board, the cleanup preview and the resume commands run. **A real council, a real handoff and the
-board with live sessions have not been run from the generic copies yet.** Run the scripts' own tests before relying
-on them:
+there. A legacy-to-current upgrade preserved an edited skill and refreshed its untouched copy. A named fast check
+ran from a linked worktree, and a manual Codex binding recorded the correct engine. The board, cleanup preview
+and resume commands also run. **A real council, a real handoff and the
+board with live sessions have not been run from the generic copies yet.** Run `python3 scripts/test_install.py` from the package checkout to verify installation and upgrades.
+Run these checks from the installed project:
 
 ```sh
 python3 tools/test_council.py
@@ -254,7 +268,7 @@ Known limits:
   included.
 - `/mad-next` creates chats through the Codex app's own tools; it is Codex only.
 - Finding candidate tests for a change is left to your project (`/mad-verify` needs only a proposal).
-- No known-answer case has been run yet; `docs/workflow/cases/README.md` holds the method and an empty table.
+- A [worked investigation case](docs/workflow/cases/report-cache.md) and [separate scoring key](docs/workflow/cases/README.md) are included. Its fixture illustrates the method; it does not measure agent performance.
 
 ## Help wanted
 

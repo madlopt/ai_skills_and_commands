@@ -20,5 +20,5 @@ Paths are relative to the project's main checkout. "The owner" is the person you
 6. Keep observation, cause, remedy, verification and the owner's choice apart in the task record, with the limits of
    the evidence. Save a corrected report beside the original, never over it.
 
-Running a test or a measurement still needs the owner's selection (`docs/workflow/VERIFY.md`). This command adds no
+Use the project’s verification policy for a test or measurement (`docs/workflow/VERIFY.md`). This command adds no
 authority to implement a proposal or start another task.

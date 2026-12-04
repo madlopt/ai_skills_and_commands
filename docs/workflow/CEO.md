@@ -62,3 +62,7 @@ FROM TO` sets the hours without phone alerts (00:00 to 06:00 by default).
 
 Claude's limits reach the board through the status line (`tools/continuity/statusline.sh` saves them when the
 running build of Claude Code supplies them).
+
+For local Codex and Antigravity sessions, the board labels an unfinished transcript whose last activity clearly
+predates system boot as **interrupted by restart**. A live Antigravity window is excluded. A quiet session alone
+provides insufficient evidence of interruption. This status is informational and does not restart or release work.

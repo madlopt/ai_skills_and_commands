@@ -382,9 +382,27 @@ def asks(text):
                           text[-700:], re.I))
 
 
+def system_boot_time():
+    """Return a local boot timestamp when the OS exposes one."""
+    try:
+        if PROC:
+            for line in Path('/proc/stat').read_text().splitlines():
+                if line.startswith('btime '):
+                    return int(line.split()[1])
+        elif sys.platform == 'darwin':
+            value = ask(['sysctl', '-n', 'kern.boottime'])
+            match = re.search(r'\bsec\s*=\s*(\d+)', value)
+            if match:
+                return int(match.group(1))
+    except (OSError, ValueError):
+        pass
+    return None
+
+
 def sessions(hours=72):
     reg, names, now = registry(), task_names(), time.time()
     rows = claude_sessions(reg) + codex_sessions(hours, reg) + agy_sessions(hours, reg)
+    boot = system_boot_time()
     for s in rows:
         r = reg.get(s['id']) or {}
         s['task'] = r.get('task')
@@ -409,6 +427,10 @@ def sessions(hours=72):
             s['state'] = 'handoff not finished'
         elif s['done'] and s['reg'] == 'working' and quiet > 5 and not s.get('aborted'):  # a turn the owner stopped is not stuck
             s['state'] = 'stopped without a question'            # bound to an unfinished task, turn over, nothing asked
+        elif (boot and 0 < s['changed'] < boot - 60 and s['busy']
+              and s['program'] in ('codex', 'agy') and s.get('kind') != 'window'):
+            s['state'] = 'interrupted by restart'
+            s['last'] = 'Latest local session activity predates the last system boot. Verify before resuming.'
         elif s['busy'] and quiet > QUIET_MIN and not (s.get('command') and quiet < LONG_COMMAND_MIN):
             s['state'] = 'quiet'                                  # silent, and no command of its own is running
         elif s['busy']:
@@ -425,7 +447,7 @@ def sessions(hours=72):
     for s in sorted(rows, key=lambda s: -s['changed']):          # one row a session
         seen_ids.setdefault(s['id'], s)
     rows = list(seen_ids.values())
-    order = ['waits for you', 'stopped with an error', 'stopped without a question', 'handoff not finished', 'quiet', 'working', 'finished its turn']
+    order = ['interrupted by restart', 'waits for you', 'stopped with an error', 'stopped without a question', 'handoff not finished', 'quiet', 'working', 'finished its turn']
     rows.sort(key=lambda s: (order.index(s['state']), -s['changed']))
     return rows
 
@@ -547,7 +569,8 @@ def board(a):
         task = (f"task {s['task']} {s['task_name']}" + (f" ({s['name']})" if s['name'] else '')) if s['task'] else (s['name'] or 'no task bound')
         quiet = f", silent {s['quiet']:.0f} min" if s['state'] != 'working' else ''
         pics = f", {len(s['pictures'])} picture(s)" if s['pictures'] else ''
-        print(f"  [{s['id'][:13]}] {NAMES[s['program']]} · {task} · {s['state'].upper()}{quiet}{pics}")
+        label = "QUIET (activity unknown)" if s['state'] == 'quiet' else s['state'].upper()
+        print(f"  [{s['id'][:13]}] {NAMES[s['program']]} · {task} · {label}{quiet}{pics}")
         if s['state'] != 'working' and s['last']:
             print(f"      {short(s['last'], 600 if s['state'] == 'waits for you' else 160)}")
     tl, (qa, qb) = tasklist(), no_alert_hours()
@@ -1123,7 +1146,7 @@ def events(old, new):
         what = f"{NAMES[program]} · " + (f'task {task} {name}' if task else (name or 'no task bound')) + f' [{sid[:13]}]'
         if state == 'waits for you' and (not before or before[0] != state or before[1] != digest):
             out.append(f'QUESTION: {what} waits for your answer')
-        elif state in ('quiet', 'handoff not finished', 'stopped with an error', 'stopped without a question') and (not before or before[0] != state):
+        elif state in ('interrupted by restart', 'quiet', 'handoff not finished', 'stopped with an error', 'stopped without a question') and (not before or before[0] != state):
             out.append(f'STUCK?: {what} — {state}')
     for sid, before in old['sessions'].items():
         if sid not in new['sessions'] and before[0] == 'working' and before[2] == 'claude' \

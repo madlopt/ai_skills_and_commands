@@ -14,15 +14,14 @@ person you work for.
    history only when the work needs it.
 3. Verify the state: `git status --short`, branch, HEAD, `git worktree list`. Compare with the handoff. Another
    session's uncommitted files are not yours.
-4. For implementation, read `docs/workflow/CONTINUITY.md` and register this session:
-   `python3 tools/continuity/session.py bind <number> --engine claude --worktree <the task's worktree>
-   --scope "<the authorized objective>"` (`--manual` when the owner wants no automatic handoff). It takes this
-   chat's own ID and prints it; use that ID where a later command asks for `--session`. A session started as a
-   successor is already registered: do not bind again. Do not bind for a general question.
-5. Do the recorded next action. A `CONTEXT CHECKPOINT` message means save CURRENT and continue. A `CONTEXT HANDOFF`
-   message means save, commit your own work, run `session.py ready --session <id> --outcome rotate --next-action
-   "..."` and end the turn. With automatic handoff on, that starts one background session on the same task: tell
-   the owner the name `ready` printed, never start a session yourself, and never rotate around a choice that waits
-   for the owner.
+4. For implementation, bind the task with the engine of the current chat:
+   `python3 tools/continuity/session.py bind N --engine ENGINE --worktree PATH --scope "authorized objective"`.
+   Replace ENGINE with `claude`, `codex` or `antigravity`. The host supplies the session ID as described in
+   `docs/workflow/CONTINUITY.md`. An activated successor is already bound. General questions need no binding.
+5. Continue the recorded next action. At CONTEXT CHECKPOINT, save CURRENT and keep working. At CONTEXT HANDOFF,
+   save CURRENT, commit your own changes and mark the session ready with outcome `rotate` and its next action.
+   In an automatic Claude chain, ending the turn triggers the background successor. In an automatic Codex chain,
+   follow `mad-next` through creation and confirmation before ending the source turn. For manual continuation,
+   including Antigravity without a project hook adapter, give the saved resume instruction.
 6. Write the closing line `close me; next: /mad-resume <number>` only when this session really ends and no
    successor starts by itself. Never write it while the session continues or waits for an answer.

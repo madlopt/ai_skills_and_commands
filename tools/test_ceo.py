@@ -97,6 +97,10 @@ WANT = {'c-delivered': 'finished its turn', 'c-origin': 'waits for you', 'c-noti
         'x-ask': 'waits for you', 'x-abort': 'finished its turn', 'x-abortbound': 'finished its turn', 'x-select': 'waits for you', 'x-until': 'waits for you',
         'x-ready': 'stopped without a question', 'x-new': 'finished its turn', 'x-work': 'working',
         'x-rot': 'handoff not finished', 'a-ask': 'waits for you', 'a-err': 'stopped with an error', 'a-tool': 'working'}
+# Fix the boot timestamp so a recently rebooted test machine gives the same result.
+ceo.system_boot_time = lambda: now - 1800
+codex('x-preboot', [{'type': 'task_started'}], age=2000)
+WANT['x-preboot'] = 'interrupted by restart'
 got = {s['id']: s['state'] for s in ceo.sessions(12)}
 wrong = [(k, v, got.get(k)) for k, v in WANT.items() if got.get(k) != v] + [(k, None, got[k]) for k in got if k not in WANT]
 

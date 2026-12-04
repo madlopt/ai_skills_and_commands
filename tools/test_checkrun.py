@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -36,6 +37,23 @@ class RunnerTests(unittest.TestCase):
         self.calls.append(step['id'])
         Path(log).write_text('synthetic pass')
         return 'passed', 0
+
+    def test_fast_batch_validates_names_and_shares_one_deadline(self):
+        subprocess.run(['git', 'init', '-q', self.root], check=True)
+        state = self.root / '.mad'
+        state.mkdir()
+        commands = {name: ['python3', '-V'] for name in ('one', 'two', 'three')}
+        checkrun.save(state / 'fast-checks.json', {'budget_seconds': 10, 'checks': commands})
+        from contextlib import chdir
+        with chdir(self.root), patch.object(checkrun, 'execute', return_value=('passed', 0)) as run:
+            with self.assertRaises(ValueError):
+                checkrun.fast_checks(['one', 'unknown'])
+            run.assert_not_called()
+            with patch.object(checkrun.time, 'monotonic', side_effect=[10, 11, 17, 21]):
+                self.assertEqual(checkrun.fast_checks(['one', 'two', 'three']), 1)
+            self.assertEqual([c.args[0]['timeout_s'] for c in run.call_args_list], [9, 3])
+            receipt = checkrun.read(next(state.glob('fast-run-*/receipt.json')))
+            self.assertEqual([r['status'] for r in receipt['results']], ['passed', 'passed', 'timeout'])
 
     def test_no_receipt_no_execution(self):
         with self.assertRaises(FileNotFoundError):
