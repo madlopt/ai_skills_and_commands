@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "task": 12,
+  "root": ".",
+  "requirement": "The date parser accepts ISO week dates without changing how other formats are read",
+  "acceptance": "One selected run; the parser's own tests pass or report failure and stop. No additional suites.",
+  "recommended": "focused",
+  "options": [
+    {
+      "id": "focused",
+      "title": "The date parser's tests once",
+      "coverage": "ISO week dates, the existing formats, invalid input",
+      "omissions": "Callers of the parser are not run; no end-to-end run",
+      "estimate": {
+        "seconds": [
+          5,
+          20
+        ],
+        "basis": "Last run of the same file in the task log: 8 seconds"
+      },
+      "setup_estimate": "No build or dependency installation",
+      "steps": [
+        {
+          "id": "parser-tests",
+          "argv": [
+            "python3",
+            "-m",
+            "unittest",
+            "tests/test_dates.py"
+          ],
+          "cwd": ".",
+          "purpose": "Verify the new format and that the existing formats still parse",
+          "inputs": [
+            "src/dates.py",
+            "tests/test_dates.py"
+          ],
+          "environment": "Local Python 3; no network, no database",
+          "timeout_s": 60
+        }
+      ]
+    },
+    {
+      "id": "none",
+      "title": "Do not test",
+      "coverage": "Source and diff inspection only",
+      "omissions": "Execution behavior remains unverified",
+      "estimate": {
+        "seconds": [
+          0,
+          0
+        ],
+        "basis": "No test execution"
+      },
+      "setup_estimate": "No build",
+      "steps": []
+    }
+  ]
+}

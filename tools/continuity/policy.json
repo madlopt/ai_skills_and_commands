@@ -1,0 +1,11 @@
+{
+  "codex_auto_handoff": true,
+  "codex_manual_compaction": true,
+  "authorization": "Project default: Codex hands a task to a fresh chat before its context is full; automatic compaction stays blocked, the owner's explicit manual /compact is allowed. Set codex_auto_handoff to false to hand off only on request.",
+  "claude_auto_handoff": true,
+  "claude_authorization": "Project default: Claude starts one background session for the same task at handoff. --manual at bind, or `session.py claude-auto off`, opts one session out; set claude_auto_handoff to false to turn it off for the project.",
+  "antigravity_auto_handoff": false,
+  "antigravity_default_window": 1000000,
+  "antigravity_default_compact_limit": 140000,
+  "antigravity_authorization": "Off by default: Antigravity needs a hook adapter that is not part of this package."
+}

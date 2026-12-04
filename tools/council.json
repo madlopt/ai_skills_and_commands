@@ -1,0 +1,27 @@
+{
+ "models": {
+  "claude": [
+   "fable",
+   "opus",
+   "sonnet"
+  ],
+  "codex": [
+   "gpt-6.2-astra",
+   "gpt-6.2-sol",
+   "gpt-6-astra"
+  ],
+  "agy": [
+   "gemini-4-neon",
+   "gemini-4-carbon",
+   "gemini-4-argon"
+  ]
+ },
+ "effort": {
+  "low": {"rounds": 2, "reasoning": "low", "words": 300, "timeout": 420, "claude_turns": 30},
+  "medium": {"rounds": 3, "reasoning": "medium", "words": 450, "timeout": 720, "claude_turns": 60},
+  "high": {"rounds": 3, "reasoning": "high", "words": 600, "timeout": 1200, "claude_turns": 100}
+ },
+ "project_rules": "",
+ "question_words": 600,
+ "claude_max_turns": 40
+}
