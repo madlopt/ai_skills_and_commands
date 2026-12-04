@@ -1,8 +1,26 @@
 # mad- commands
 
-Seven commands for people who run long projects with AI coding sessions — Claude Code, Codex and Antigravity (Gemini)
-— on subscription plans. They came out of one project that ran for months with several sessions working at once,
-and they answer the problems that kept coming back:
+**Your AI coding sessions keep working when a chat fills up: no lost context, no retelling the task, no restarting
+chats by hand.**
+
+Seven commands for Claude Code, Codex and Antigravity (Gemini) on subscription plans. They come from one project
+that ran for months with several sessions working at once.
+
+- **Auto-handoff.** The context of every chat is measured. Before a chat is full, the session saves the task, and a
+  fresh session takes over by itself.
+- **Auto-continue.** The chain goes on without you for up to twelve hours: session after session on the same task,
+  each one starting small and clean. It stops when the task is done, when it needs your answer, or when you stop it.
+- **Sessions that start sessions.** One coordinator chat starts background sessions on your tasks, on Claude, Codex
+  or Antigravity, picks the program with the most limit left, works through your list one by one, and brings every
+  question to you in that one chat.
+- **No compaction, no drop in quality.** A new session starts from the saved record of the task, not from the
+  program's summary of a long conversation.
+- **Low token use.** Short fresh contexts instead of one nearly full chat; the measuring and the watching are local
+  scripts that cost no tokens.
+- **Three models on one hard question, and causes that are proven.** A council of Claude, Codex and Gemini with no
+  API key, and an investigation procedure that ends as proven or not proven.
+
+The problems they answer:
 
 | Problem | Command | What it does |
 | --- | --- | --- |
@@ -13,6 +31,65 @@ and they answer the problems that kept coming back:
 | A chat fills up and the program summarizes it | `/mad-next` and the continuity hooks | Context is measured, the session saves in time, and a fresh chat takes over the same task. |
 | Five sessions, three programs, no overview | `/mad-ceo` | One board: limits, who works, who waits for you. You answer and order every session from one chat. Costs no tokens while it watches. |
 | Dozens of leftover worktrees | `/mad-cleanup` | Removes only worktrees that are finished, merged, clean and unused; lists the rest with reasons. |
+
+## The four that matter most
+
+### Handoff: the work goes on when a chat is full
+
+Install this one first if you keep losing context or hitting the context limit of a session. Normally a full chat
+is compacted: the program replaces the conversation with its own summary, and decisions, failed attempts and your
+exact words are lost. Here the context is measured after every tool call. Before the chat is full, the session saves
+the state of the task to a file, and a fresh chat takes over the same task by itself.
+
+- **Auto-handoff and auto-continue.** Claude starts the next session in the background, with Remote Control, so you
+  can open it from another device; Codex opens the next chat. That session hands off again when it fills up, and so
+  on for up to twelve hours. You read results instead of restarting chats and retelling the task.
+- **It stays under your control.** A chain never answers a question that waits for you and approves nothing. It
+  stops when the task is done, when it needs you, on an error, or when you interrupt it.
+- **The quality stays.** The next chat starts from the saved record: what was asked, what is done, the exact next
+  step and your own words. It does not start from a summary of a long conversation.
+- **It uses few tokens.** Every request of a nearly full chat carries the whole chat with it; a fresh chat carries a
+  short record, so each request is small again. The measuring itself is a local script, not a model call: it costs
+  no tokens.
+- **Recommended: turn automatic compaction off.** The continuity hooks do it for the project: they refuse
+  compaction, and the session hands off instead. In Claude Code you can also switch Auto-compact off in `/config`.
+  Do both together: without the hooks a full chat simply stops.
+
+The commands are `/mad-resume` and `/mad-next`; the hooks are installed by `tools/continuity/install.py`; the
+procedure is [docs/workflow/CONTINUITY.md](docs/workflow/CONTINUITY.md).
+
+### Coordinator: all your tasks from one chat
+
+With several sessions at work you end up walking from chat to chat to see who is stuck and who waits for you.
+`/mad-ceo` turns one chat into the place where you run everything:
+
+- **You see it all at once.** Every Claude, Codex and Antigravity session of the project: who works, who waits for
+  your answer and with which question, who stopped, and how much of each plan's limit is used.
+- **It starts sessions for you.** "start task 7" starts a background session on that task, on Claude, Codex or
+  Antigravity. Name no program and it picks Claude or Codex, whichever has more of its limit unused.
+- **You answer and order from there.** "3: yes" answers the third waiting session; "stop 2" and "move 4 to claude"
+  do what they say. Your words reach the session exactly as you wrote them.
+- **It works through your list.** Give it "list: 7, 9, 12" and it starts the next task when a session has finished
+  and a limit allows.
+- **Watching costs no tokens.** The board is a local script that reads the programs' own files. It wakes the chat
+  only when something needs you, and can alert your phone.
+
+The procedure is [docs/workflow/CEO.md](docs/workflow/CEO.md).
+
+### Investigation: a cause you can rely on
+
+Ask an AI session "why is it slow?" and it names a cause with confidence; the next session names another one, just
+as sure. `/mad-investigate` makes the session keep apart what it observed and what it concluded, list every cause
+that could explain the facts, and try to disprove each one. A report ends in one of two ways only: **proven** (the
+problem was switched on and off by changing that one cause) or **not proven**, with the one check that would settle
+it. You stop paying for fixes of causes that were guesses.
+
+### Council: three models instead of one
+
+One model can be confidently wrong, and asking it again repeats the mistake. `/mad-council` gives the same question
+to Claude, Codex and Gemini separately, makes them check each other's sources, and ends with one joint conclusion,
+or with an honest split and the check that settles it. It runs on your subscription plans with no API key, and
+only after your yes, because it spends the limits of three plans.
 
 In the texts "the owner" means you: the person the sessions work for.
 
