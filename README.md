@@ -4,7 +4,7 @@
 asked for, what you decided, what failed and which checks passed. That context lives with the project and follows
 the task into the next session.
 
-With automatic handoff enabled in Claude Code or Codex, the agent monitors how much context is left. Before the
+With automatic handoff enabled in Claude Code, Codex or Antigravity (Gemini), the agent monitors how much context is left. Before the
 chat fills up, it saves the task and starts a fresh session. The next session checks the worktree and commit,
 reads the decisions and evidence, and picks up at the exact next step. You can let the work continue without
 having to reconstruct the conversation each time.
