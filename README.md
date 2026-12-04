@@ -1,60 +1,44 @@
 # mad- AI commands
 
-**Run a long project across Claude Code, Codex and Gemini, and keep a record of who owns each task, which checks ran, and where the next session should resume.**
+**Keep long-running AI work consistent across chats.** Seven commands help your coding agents remember what you
+asked for, what you decided, what failed and which checks passed. That context lives with the project and follows
+the task into the next session.
 
-### When to choose these commands
+With automatic handoff enabled in Claude Code or Codex, the agent monitors how much context is left. Before the
+chat fills up, it saves the task and starts a fresh session. The next session checks the worktree and commit,
+reads the decisions and evidence, and picks up at the exact next step. You can let the work continue without
+having to reconstruct the conversation each time.
 
-Matt Pocock’s skills offer focused engineering practices such as debugging. Addy Osmani’s agent-skills cover the
-development lifecycle from specification through release. Lauren Tan’s pstack offers engineering playbooks,
-including multi-model review. Those are useful starting points for how an agent should approach a piece of work.
-[Matt Pocock’s skills](https://github.com/mattpocock/skills) · [Addy Osmani’s agent-skills](https://github.com/addyosmani/agent-skills) · [Lauren Tan’s pstack](https://github.com/cursor/plugins/tree/main/pstack)
+Suppose you approved a fix only if older files still open. Two chats later, the agent can find that exact
+constraint, see which approach already failed and check whether anyone actually tested an older file. Keeping
+those details available helps the work meet the same quality standard from the first chat to the last.
 
-**Choose mad- when your main problem is coordinating work across chats and programs.** For example, when a Codex
-chat fills up halfway through a task, the handoff records its worktree, commit, scope and next action. The successor
-checks the receipt before taking ownership. When a diagnosis is disputed, a council can ask Claude, Codex and
-Gemini for independent answers, cross-check them and preserve a disagreement in its report. For a test decision,
-the runner records the commands, inputs and results so the next worker can inspect what actually ran.
-[Handoff protocol](docs/workflow/CONTINUITY.md) · [Council rounds](docs/workflow/COUNCIL.md) · [Verification receipts](docs/workflow/VERIFY.md)
+[Quick start](#quick-start-give-this-prompt-to-your-ai) · [Handoff protocol](docs/workflow/CONTINUITY.md) · [Support and testing status](#status)
 
-These are differences in workflow. Comparative speed, cost and code quality have not been benchmarked against
-the three packs. The support and testing limits for the public release are listed under [Status](#status).
-
-The problems they answer:
+## Choose a command
 
 | Problem | Command | What it does |
 | --- | --- | --- |
-| One model is confidently wrong about a hard question | `/mad-council` | Claude, Codex and Gemini answer the same question separately, cross-check each other, and end with one joint conclusion or a stated split. No API key: it runs on your plans. |
+| A chat fills up and the program summarizes it | `/mad-next` and the continuity hooks | Context is measured, the session saves in time, and a fresh chat takes over the same task. |
+| A new chat knows nothing about the task | `/mad-resume` | Tasks live in files. A session reads a short current-state block, checks Git, and continues. |
+| Five sessions, three programs, no overview | `/mad-ceo` | One board: limits, who works, who waits for you. You answer and order every session from one chat. Costs no tokens while it watches. |
 | "Found the cause" three times, three different causes | `/mad-investigate` | A procedure for evidence: what is observed, what is proven, what is only likely. A report ends as proven or not proven, never in between. |
 | Sessions run the whole test suite for a one-line change, or nothing | `/mad-verify` | Choose a test plan or preauthorize named fast checks with a shared time budget. The runner saves the results. |
-| A new chat knows nothing about the task | `/mad-resume` | Tasks live in files. A session reads a short current-state block, checks Git, and continues. |
-| A chat fills up and the program summarizes it | `/mad-next` and the continuity hooks | Context is measured, the session saves in time, and a fresh chat takes over the same task. |
-| Five sessions, three programs, no overview | `/mad-ceo` | One board: limits, who works, who waits for you. You answer and order every session from one chat. Costs no tokens while it watches. |
+| One model is confidently wrong about a hard question | `/mad-council` | Claude, Codex and Gemini answer the same question separately, cross-check each other, and end with one joint conclusion or a stated split. No API key: it runs on your plans. |
 | Dozens of leftover worktrees | `/mad-cleanup` | Removes only worktrees that are finished, merged, clean and unused; lists the rest with reasons. |
 
-## The four that matter most
+## How the commands work
 
-### Handoff: the work goes on when a chat is full
+### Automatic handoff and continuation
 
-Install this one first if you keep losing context or hitting the context limit of a session. Normally a full chat
-is compacted: the program replaces the conversation with its own summary, and decisions, failed attempts and your
-exact words are lost. Here the context is measured after every tool call. Before the chat is full, the session saves
-the state of the task to a file, and a fresh chat takes over the same task by itself.
+The continuity hooks measure context locally. At a checkpoint the agent updates its task record and keeps
+working. At the handoff threshold it saves the current state, including unfinished checks and questions that
+still need your answer. The next session can open the original evidence whenever the short record needs more detail.
 
-- **Auto-handoff and auto-continue.** Claude starts the next session in the background, with Remote Control, so you
-  can open it from another device; Codex opens the next chat. That session hands off again when it fills up, and so
-  on for up to twelve hours. You read results instead of restarting chats and retelling the task.
-- **It stays under your control.** A chain never answers a question that waits for you and approves nothing. It
-  stops when the task is done, when it needs you, on an error, or when you interrupt it.
-- **The next chat gets the task record.** The next chat starts from the saved record: what was asked, what is done, the exact next
-  step and your own words. It does not start from a summary of a long conversation.
-- **Handoffs start with a bounded task record.** The measuring itself is a local script, not a model call: it costs
-  no tokens.
-- **Recommended: turn automatic compaction off.** The continuity hooks do it for the project: they refuse
-  compaction, and the session hands off instead. In Claude Code you can also switch Auto-compact off in `/config`.
-  Do both together: without the hooks a full chat simply stops.
-
-The commands are `/mad-resume` and `/mad-next`; the hooks are installed by `tools/continuity/install.py`; the
-procedure is [docs/workflow/CONTINUITY.md](docs/workflow/CONTINUITY.md).
+Claude Code can start a background successor with Remote Control. Codex creates the successor in the app and
+records a receipt so ownership transfers once. An enabled chain can continue through successive chats for up to
+twelve hours on the same authorized task. You can also resume manually with `mad-resume`.
+[Setup and host-specific behavior](docs/workflow/CONTINUITY.md)
 
 ### Coordinator: all your tasks from one chat
 
@@ -286,3 +270,9 @@ Concrete updates that would make these better for everyone:
 6. **Cleanup:** configurable places where worktrees live.
 
 A report of what broke on your machine, with the command and its output, is as useful as a fix.
+
+## Related skill collections
+
+For focused engineering practices, see Matt Pocock’s skills. Addy Osmani’s collection covers the development
+lifecycle, and Lauren Tan’s pstack includes engineering and multi-model review playbooks.
+[Matt Pocock’s skills](https://github.com/mattpocock/skills) · [Addy Osmani’s agent-skills](https://github.com/addyosmani/agent-skills) · [Lauren Tan’s pstack](https://github.com/cursor/plugins/tree/main/pstack)
